@@ -14,6 +14,9 @@ test('fresh standalone install: secure browser login, MCP duel, saved history an
     const url=()=>app.url;
     const raw=(path,options={})=>fetch(url()+path,{redirect:'manual',...options});
     assert.equal((await raw('/')).status,303);
+    const loginForm=await raw('/_login');assert.equal(loginForm.status,200);
+    assert.equal(loginForm.headers.get('referrer-policy'),'same-origin');
+    assert.equal((await raw('/_login',{method:'POST',headers:{Origin:'null','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password:webPassword})})).status,403);
     assert.equal((await raw('/api/profiles',{headers:{'oai-authenticated-user-id':'forged'}})).status,401);
     assert.equal((await raw('/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'})).status,401);
     const login=await raw('/_login',{method:'POST',headers:{Origin:url(),'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password:webPassword})});

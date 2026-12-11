@@ -36,7 +36,10 @@ async function bodyOf(request) {
   return Buffer.concat(chunks);
 }
 const loginPage = `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K线茶话会 · 登录</title><style>body{background:#f4f6eb;color:#39443d;font:16px system-ui;display:grid;place-items:center;min-height:90vh;margin:16px}form{padding:24px;background:white;border:1px solid #d8decf;border-radius:16px;max-width:340px;width:85%;box-sizing:border-box}input,button{font:inherit;display:block;box-sizing:border-box;width:100%;padding:12px;margin-top:12px;border:1px solid #bac9b8;border-radius:8px}button{background:#557663;color:white;cursor:pointer}</style><form action="/_login" method="post"><h1>K 线茶话会</h1><p>请输入安装时生成的网页访问密码。</p><label>访问密码<input name="password" type="password" autocomplete="current-password" required></label><button>进入茶话会</button></form></html>`;
-const loginHeaders = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",'Referrer-Policy':'no-referrer'};
+// Native form POSTs inherit Referrer-Policy. no-referrer can make Origin
+// null in a browser; same-origin preserves the legitimate origin without
+// disclosing it cross-site. The strict Origin checks below still apply.
+const loginHeaders = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",'Referrer-Policy':'same-origin'};
 function send(res,status,headers,body='') { res.writeHead(status,headers);res.end(body); }
 function problem(res,status,message,headers={}) { send(res,status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers},JSON.stringify({error:message})); }
 
