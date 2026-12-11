@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS duel (
+    slot INTEGER PRIMARY KEY CHECK (slot = 1),
+    revision INTEGER NOT NULL,
+    state TEXT NOT NULL
+);

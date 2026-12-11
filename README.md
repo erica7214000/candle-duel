@@ -27,7 +27,7 @@ node --test tests/*.test.mjs
 
 ## 行情和字体来源
 
-- A 股： [joshuaxql/qlib_data（ee0fa6b 快照）](https://huggingface.co/datasets/joshuaxql/qlib_data/tree/ee0fa6b)，来自 Tushare（数据集页面标注 MIT）。`python import-ashare.py /path/to/cn_data.zip` 可从指定快照重建扩展股票池。本公开快照优先使用有明确公开许可的行情来源，未附带原私人站点的腾讯证券 CSV 行情。
+- A 股： [joshuaxql/qlib_data（ee0fa6b 快照）](https://huggingface.co/datasets/joshuaxql/qlib_data/tree/ee0fa6b)，来自 Tushare（数据集页面标注 MIT）。`python import-ashare.py /path/to/cn_data.zip` 可从指定快照重建扩展股票池。公开快照中的 `data/stock-series/` 是可直接阅读的日线数据，构建时自动压缩；如果运行导入脚本，则构建优先使用新生成的 `data/expanded-stocks.json`。本公开快照优先使用有明确公开许可的行情来源，未附带原私人站点的腾讯证券 CSV 行情。
 - ETF：[YuxuanXiu/China-ETF-LOF-Daily-Market-Data](https://github.com/YuxuanXiu/China-ETF-LOF-Daily-Market-Data)，2025-11-17 快照，CC BY 4.0。项目选取部分证券和行情窗口，并在构建时解析为数组。
 - 字体：KNMaiyuan，SIL Open Font License 1.1，许可文本见 `fonts/KNMaiyuan-OFL.txt`。
 

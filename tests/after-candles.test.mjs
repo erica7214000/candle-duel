@@ -1,0 +1,31 @@
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+import test from "node:test";
+const source = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+const helper = source.slice(source.indexOf("async function withAfterCandles"), source.indexOf("function settle(game"));
+const rows = Array.from({length: 60}, (_, i) => [`2026-01-${i+1}`, 10+i, 12+i, 9+i, 11+i, 1000+i]);
+const ctx = vm.createContext({MARKET_POOLS: {stock: [{symbol:"test", rows}]}, marketCandles: async m=>m.rows});
+vm.runInContext(helper+"\nthis.project=withAfterCandles;", ctx);
+const game = {symbol:"test",marketType:"stock",candles:rows.slice(0,30)};
+test("future candles are exposed only after final settlement, with no trading-data mutation",async()=>{
+  const playing={phase:"playing",candles:[[1]],completed:7};
+  const waiting={phase:"waiting",candles:[[1]],completed:30};
+  for(const p of [playing,waiting]) assert.equal(await ctx.project(game,p),p);
+  const settled={phase:"finished",candles:[[1]],completed:30,yours:{gain:5}};
+  const after=await ctx.project(game,settled);
+  assert.equal(after.afterCandles.length,20);
+  assert.equal(after.afterCandles[0][0],31);
+  assert.equal(after.afterCandles[19][0],50);
+  assert.equal(after.afterDates[0],rows[30][0]);
+  assert.equal(after.candles,settled.candles);
+  assert.equal(after.yours,settled.yours);
+  assert.equal(game.candles.length,30);
+});
+test("only available rows are returned; mismatched original price history is not extended",async()=>{
+  const p={phase:"finished"};
+  const short={...game,candles:rows.slice(0,57)};
+  assert.equal((await ctx.project(short,p)).afterCandles.length,3);
+  const wrong={...game,candles:[...game.candles.slice(0,-1), [...rows[29].slice(0,4),0,100]]};
+  assert.equal(await ctx.project(wrong,p),p);
+});
