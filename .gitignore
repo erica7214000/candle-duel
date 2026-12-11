@@ -1,3 +1,6 @@
 dist/
 .wrangler/
 node_modules/
+
+/runtime/
+/data/expanded-stocks.json
